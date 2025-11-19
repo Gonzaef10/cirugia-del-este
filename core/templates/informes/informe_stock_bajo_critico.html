@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Stock bajo y crítico{% endblock %}
+{% block body_class %}page-bg{% endblock %}
+
+{% block content %}
+
+<h4 class="fw-semibold mb-3 text-white" style="display:flex; align-items:center;">
+  <i class="bi bi-exclamation-triangle-fill me-2" style="font-size:1.6rem; color:#ffc857;"></i>
+  Stock bajo y crítico
+</h4>
+
+<!-- Resumen superior -->
+<div class="row mb-3">
+  <div class="col-md-4 mb-2">
+    <div class="card h-100 border-0 shadow-sm" style="background:#0f1e33; color:#e8e8e8;">
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase opacity-75">Productos en riesgo</div>
+            <div class="fs-4 fw-bold">{{ total_riesgo }}</div>
+          </div>
+          <i class="bi bi-activity fs-2" style="color:#4da3ff;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-2">
+    <div class="card h-100 border-0 shadow-sm" style="background:#29141a; color:#ffd6d9;">
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase opacity-75">Críticos</div>
+            <div class="fs-4 fw-bold">{{ total_criticos }}</div>
+          </div>
+          <i class="bi bi-x-octagon-fill fs-2" style="color:#ff4d4f;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-2">
+    <div class="card h-100 border-0 shadow-sm" style="background:#2d2614; color:#ffeec2;">
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase opacity-75">Bajo stock</div>
+            <div class="fs-4 fw-bold">{{ total_bajos }}</div>
+          </div>
+          <i class="bi bi-exclamation-circle-fill fs-2" style="color:#ffc857;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+
+  <!-- FILTROS -->
+  <aside class="col-md-3 col-lg-2 mb-3 filter-sidebar">
+    <form method="get" id="filtrosForm" class="small">
+
+      <!-- CATEGORÍA -->
+      <div class="filter-panel mb-3">
+        <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filtroCategoria">
+          <span>CATEGORÍA</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+
+        <div id="filtroCategoria"
+             class="collapse {% if sel_cat_id %}show{% endif %} filter-group-body">
+
+          <div class="list-group list-group-flush">
+            <label class="list-group-item">
+              <input type="radio" name="cat" value="" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if not sel_cat_id %}checked{% endif %}>
+              Todas
+            </label>
+
+            {% for c in categorias %}
+              <label class="list-group-item">
+                <input type="radio" name="cat" value="{{ c.id }}" class="form-check-input me-2"
+                       onchange="this.form.submit()"
+                       {% if sel_cat_id == c.id|stringformat:'s' %}checked{% endif %}>
+                {{ c.name }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- TIPO -->
+      {% if tipos_filtrados %}
+        <div class="filter-panel mb-3">
+          <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#filtroTipo">
+            <span>TIPO DE PRODUCTO</span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+
+          <div id="filtroTipo"
+               class="collapse {% if sel_tipo_id %}show{% endif %} filter-group-body">
+
+            <div class="list-group list-group-flush">
+              <label class="list-group-item">
+                <input type="radio" name="tipo" value="" class="form-check-input me-2"
+                       onchange="this.form.submit()"
+                       {% if not sel_tipo_id %}checked{% endif %}>
+                Todos
+              </label>
+
+              {% for t in tipos_filtrados %}
+                <label class="list-group-item">
+                  <input type="radio" name="tipo" value="{{ t.id }}" class="form-check-input me-2"
+                         onchange="this.form.submit()"
+                         {% if sel_tipo_id == t.id|stringformat:'s' %}checked{% endif %}>
+                  {{ t.name }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- ESTADO -->
+      <div class="filter-panel mb-3">
+        <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filtroEstado">
+          <span>ESTADO</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+
+        <div id="filtroEstado"
+             class="collapse {% if sel_estado %}show{% endif %} filter-group-body">
+
+          <div class="list-group list-group-flush">
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if not sel_estado %}checked{% endif %}>
+              Bajo + Crítico
+            </label>
+
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="bajo" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if sel_estado == 'bajo' %}checked{% endif %}>
+              Solo bajo stock
+            </label>
+
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="critico" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if sel_estado == 'critico' %}checked{% endif %}>
+              Solo críticos
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </aside>
+
+  <!-- TABLA -->
+  <section class="col-md-9 col-lg-10">
+
+    {% if groups %}
+      {% for g in groups %}
+        <h5 class="fw-semibold mt-2 mb-2 text-white">{{ g.category.name }}</h5>
+
+        <div class="card shadow-sm mb-3">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 w-100">
+              <thead class="table-light">
+                <tr>
+                  <th>Tipo</th>
+                  <th>Código</th>
+                  <th>Nombre</th>
+                  <th>Mínimo</th>
+                  <th>Actual</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in g.rows %}
+                  <tr>
+                    <td>{{ row.tipo_mostrar }}</td>
+                    <td class="text-muted">{{ row.obj.code }}</td>
+                    <td>{{ row.obj.name }}</td>
+                    <td>{{ row.obj.stock_min }}</td>
+                    <td>{{ row.obj.stock_current }}</td>
+                    <td><span class="{{ row.status_class }}">{{ row.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6" class="text-end">
+                    <span class="total-stock-box">
+                      Total stock actual (categoría): {{ g.total_stock }}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info">No hay productos en riesgo con los filtros seleccionados.</div>
+    {% endif %}
+
+    <div class="mt-4 text-center">
+      <a href="{% url 'informes_home' %}" class="btn btn-volver-outside">
+        ← Volver a Informes
+      </a>
+    </div>
+
+  </section>
+
+</div>
+
+{% endblock %}

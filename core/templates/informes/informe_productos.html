@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Entradas de stock{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+  <h2 class="fw-bold mb-4 text-white" style="display:flex; align-items:center;">
+    <i class="bi bi-box-arrow-in-down me-2" style="font-size:1.8rem; color:#4da3ff;"></i>
+    Entradas de stock
+  </h2>
+
+  <!-- FILTROS -->
+  <form method="get" class="row g-3 mb-3">
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Desde</label>
+      <input type="date" name="desde" value="{{ f_desde }}" class="form-control form-control-sm">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Hasta</label>
+      <input type="date" name="hasta" value="{{ f_hasta }}" class="form-control form-control-sm">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Producto</label>
+      <select name="producto" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for p in productos %}
+          <option value="{{ p.id }}" {% if sel_producto == p.id|stringformat:'s' %}selected{% endif %}>
+            {{ p.code }} - {{ p.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Proveedor</label>
+      <select name="proveedor" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for pr in proveedores %}
+          <option value="{{ pr.id }}" {% if sel_proveedor == pr.id|stringformat:'s' %}selected{% endif %}>
+            {{ pr.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end mt-2">
+      <button class="btn btn-sm btn-primary me-2" type="submit">
+        <i class="bi bi-funnel me-1"></i> Aplicar filtros
+      </button>
+      <a href="{% url 'informe_entradas_stock' %}" class="btn btn-sm btn-outline-light">
+        Limpiar
+      </a>
+    </div>
+
+  </form>
+
+  <!-- HISTORIAL AGRUPADO -->
+  <div class="card shadow-sm mt-3">
+    <div class="card-header py-2">
+      <strong>Historial de entradas</strong>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Descripción</th>
+              <th>Fecha</th>
+              <th>Proveedor</th>
+              <th class="text-center">Total ítems</th>
+              <th class="text-center">Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entrada in entradas_grouped %}
+              <tr>
+                <td>{{ entrada.descripcion|default:"(Sin descripción)" }}</td>
+                <td>{{ entrada.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{{ entrada.proveedor }}</td>
+                <td class="text-center">{{ entrada.total_items }}</td>
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-outline-primary btn-sm btn-toggle-productos"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#detalleEntrada{{ forloop.counter }}">
+                    Ver productos
+                  </button>
+                </td>
+              </tr>
+
+              <tr class="collapse bg-dark" id="detalleEntrada{{ forloop.counter }}">
+                <td colspan="5" class="bg-transparent p-0">
+                  <div class="my-2 mx-3 p-3 bg-light border rounded shadow-sm">
+                    <strong>Productos de esta compra:</strong>
+                    <table class="table table-sm mb-0 mt-2">
+                      <thead>
+                        <tr>
+                          <th>Producto</th>
+                          <th>Código</th>
+                          <th style="width:120px;">Cantidad</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for m in entrada.movimientos %}
+                          <tr>
+                            <td>{{ m.producto.name }}</td>
+                            <td class="text-muted">{{ m.producto.code }}</td>
+                            <td>{{ m.cantidad }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">
+                  No se encontraron entradas con los filtros seleccionados.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES -->
+  <div class="mt-4 text-center d-flex justify-content-center gap-2">
+    <a href="{% url 'informes_home' %}" class="btn btn-volver-outside">
+      ← Volver a Informes
+    </a>
+    <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+      Volver al menú principal
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

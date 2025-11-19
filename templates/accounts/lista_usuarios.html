@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Usuarios{% endblock %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success mt-2">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container mt-4">
+  <div class="card shadow-lg p-4">
+
+    <!-- 🧩 Título -->
+    <h4 class="mb-3 text-center">
+      <i class="bi bi-people"></i> Gestión de usuarios
+    </h4>
+    <div class="divider-line"></div>
+
+    <!-- 🔗 Ver archivados -->
+    <div class="mb-3" style="margin-bottom: 18px;">
+      <a href="{% url 'usuarios_archivados' %}"
+         class="btn btn-archivados btn-sm d-inline-flex align-items-center"
+         style="margin-bottom: 10px;">
+        <i class="bi bi-archive me-1"></i> Ver usuarios archivados
+      </a>
+    </div>
+
+    <!-- 🔍 Buscador en vivo -->
+    <div class="mb-4">
+      <input type="text"
+             id="buscador-usuario"
+             class="form-control"
+             placeholder="Buscar usuario, nombre o correo...">
+    </div>
+
+    {% if usuarios %}
+    <!-- 📋 Formulario principal (por ahora solo para futuras acciones masivas) -->
+    <form method="post" action="{% url 'eliminar_usuarios' %}" id="form-usuarios">
+      {% csrf_token %}
+
+      <!-- 📊 Tabla de usuarios -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-light text-center">
+            <tr>
+              <th>Usuario</th>
+              <th>Nombre completo</th>
+              <th>Correo electrónico</th>
+              <th>Rol</th>
+              <th>Teléfono</th>
+              <th>DNI</th>
+              <th>Fecha de creación</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+         <tbody>
+{% for usuario in usuarios %}
+<tr>
+    <td>{{ usuario.username }}</td>
+    <td>{{ usuario.first_name }} {{ usuario.last_name }}</td>
+    <td>{{ usuario.email }}</td>
+    <td>{{ usuario.profile.rol }}</td>
+    <td>{{ usuario.profile.telefono }}</td>
+    <td>{{ usuario.profile.dni }}</td>
+    <td>{{ usuario.date_joined|date:"d/m/Y H:i" }}</td>
+
+    <!-- Acciones -->
+    <td class="text-center acciones-cell">
+        {% if usuario != request.user %}
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-1">
+
+            <!-- Botón EDITAR -->
+            <a href="{% url 'editar_usuario' usuario.id %}"
+               class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil-square me-1"></i> Editar
+            </a>
+
+            <!-- Botón ARCHIVAR -->
+            <a href="{% url 'archivar_usuario' usuario.pk %}"
+               class="btn btn-archivar btn-sm"
+               onclick="return confirm('¿Seguro que querés archivar a {{ usuario.username }}?');">
+               <i class="bi bi-archive me-1"></i> Archivar
+            </a>
+
+        </div>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
+
+        </table>
+      </div>
+
+      <!-- 🔘 Botones inferiores -->
+      <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+        <!-- Izquierda: volver -->
+        <a href="{% url 'home' %}" class="btn btn-light btn-sm">
+          <i class="bi bi-arrow-left-circle me-1"></i> Volver al panel principal
+        </a>
+
+        <!-- Derecha: crear -->
+        <div class="d-flex gap-2 align-items-center">
+          <a href="{% url 'crear_usuario' %}" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-person-plus me-1"></i> Crear nuevo usuario
+          </a>
+        </div>
+      </div>
+
+    </form>
+    {% else %}
+      <!-- ℹ️ Sin usuarios -->
+      <div class="alert alert-info text-center mt-4">
+        No hay usuarios registrados.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 🎨 Estilos personalizados -->
+<style>
+  .btn-archivar-usuario {
+    background-color: #f8d7da;
+    color: #a30000;
+    border: 1px solid #f1b0b7;
+  }
+
+  .btn-archivar-usuario:hover {
+    background-color: #f1b0b7;
+    color: #7a0000;
+  }
+
+  /* Celda de acciones más prolija */
+  .acciones-cell .btn {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    min-width: 90px;           /* todos los botones con ancho parecido */
+  }
+
+  /* Estilo suave para ARCHIVAR */
+  .btn-archivar {
+    background-color: #fff5f5;
+    border: 1px solid #f1b0b7;
+    color: #b02a37;
+  }
+
+  .btn-archivar:hover {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+  }
+</style>
+
+<!-- ⚙️ Script: solo buscador en vivo (saqué lo de eliminar masivo para que no moleste) -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const buscador = document.getElementById('buscador-usuario');
+    const filas = document.querySelectorAll('table tbody tr');
+
+    // 🔍 Búsqueda en vivo
+    buscador.addEventListener('input', function () {
+      const texto = buscador.value.toLowerCase();
+      filas.forEach(fila => {
+        const contenido = fila.textContent.toLowerCase();
+        fila.style.display = contenido.includes(texto) ? '' : 'none';
+      });
+    });
+  });
+
+</script>
+{% endblock %}

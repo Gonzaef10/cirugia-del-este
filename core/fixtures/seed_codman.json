@@ -1,0 +1,75 @@
+[
+  {"model":"core.category","pk":1,"fields":{"name":"COTONOIDES"}},
+  {"model":"core.category","pk":2,"fields":{"name":"HIDROCEFALIA"}},
+  {"model":"core.category","pk":3,"fields":{"name":"NEUROMONITOREO"}},
+  {"model":"core.category","pk":4,"fields":{"name":"VARIOS"}},
+
+  {"model":"core.producttype","pk":1,"fields":{"name":"COTONOIDES"}},
+  {"model":"core.producttype","pk":2,"fields":{"name":"BACTISEAL"}},
+  {"model":"core.producttype","pk":3,"fields":{"name":"CATETERES"}},
+  {"model":"core.producttype","pk":4,"fields":{"name":"CERTAS PLUS"}},
+  {"model":"core.producttype","pk":5,"fields":{"name":"CONECTORES"}},
+  {"model":"core.producttype","pk":6,"fields":{"name":"HAKIM PRECISION"}},
+  {"model":"core.producttype","pk":7,"fields":{"name":"HAKIM PROGRAMABLE"}},
+  {"model":"core.producttype","pk":8,"fields":{"name":"PASADORES"}},
+  {"model":"core.producttype","pk":9,"fields":{"name":"PROGRAMADORES"}},
+  {"model":"core.producttype","pk":10,"fields":{"name":"RESERVORIOS"}},
+  {"model":"core.producttype","pk":11,"fields":{"name":"CERELINK"}},
+  {"model":"core.producttype","pk":12,"fields":{"name":"EVD / DRENAJES"}},
+  {"model":"core.producttype","pk":13,"fields":{"name":"ICP EXPRESS"}},
+  {"model":"core.producttype","pk":14,"fields":{"name":"BIPOLAR / CABLES"}},
+
+
+  {"model":"core.product","pk":1,"fields":{"code":"861401","name":"COTONOIDES 1.27x1.27cm - 200uds","category":1,"product_type":1,"stock_min":30,"stock_current":85}},
+  {"model":"core.product","pk":2,"fields":{"code":"861402","name":"COTONOIDES 1.27x2.54cm - 200uds","category":1,"product_type":1,"stock_min":30,"stock_current":18}},
+  {"model":"core.product","pk":3,"fields":{"code":"861403","name":"COTONOIDES 1.27x3.81cm - 200uds","category":1,"product_type":1,"stock_min":30,"stock_current":42}},
+  {"model":"core.product","pk":4,"fields":{"code":"861404","name":"COTONOIDES 1.27x5.10cm - 200uds","category":1,"product_type":1,"stock_min":25,"stock_current":25}},
+  {"model":"core.product","pk":5,"fields":{"code":"861405","name":"COTONOIDES 1.30x3.25cm - 200uds","category":1,"product_type":1,"stock_min":25,"stock_current":24}},
+  {"model":"core.product","pk":6,"fields":{"code":"861406","name":"COTONOIDES 1.30x5.50cm - 200uds","category":1,"product_type":1,"stock_min":25,"stock_current":33}},
+  {"model":"core.product","pk":7,"fields":{"code":"861407","name":"COTONOIDES 1.32x7.60cm - 200uds","category":1,"product_type":1,"stock_min":20,"stock_current":12}},
+  {"model":"core.product","pk":8,"fields":{"code":"861408","name":"COTONOIDES 1.35x3.45cm - 200uds","category":1,"product_type":1,"stock_min":20,"stock_current":27}},
+
+  
+  {"model":"core.product","pk":20,"fields":{"code":"823017","name":"BACTISEAL Catheter Kit","category":2,"product_type":2,"stock_min":4,"stock_current":6}},
+
+  {"model":"core.product","pk":21,"fields":{"code":"823201","name":"Catéter peritoneal HAKIM 120cm","category":2,"product_type":3,"stock_min":8,"stock_current":10}},
+  {"model":"core.product","pk":22,"fields":{"code":"823202","name":"Catéter atrial HAKIM 46cm","category":2,"product_type":3,"stock_min":8,"stock_current":6}},
+  {"model":"core.product","pk":23,"fields":{"code":"823203","name":"Catéter lumboperitoneal c/ forma T","category":2,"product_type":3,"stock_min":6,"stock_current":9}},
+
+  {"model":"core.product","pk":24,"fields":{"code":"823811","name":"CERTAS PLUS SM 2 PS","category":2,"product_type":4,"stock_min":6,"stock_current":7}},
+  {"model":"core.product","pk":25,"fields":{"code":"823812","name":"CERTAS PLUS SM 2 PS BACT","category":2,"product_type":4,"stock_min":6,"stock_current":5}},
+  {"model":"core.product","pk":26,"fields":{"code":"823813","name":"CERTAS PLUS SA 2 PS","category":2,"product_type":4,"stock_min":6,"stock_current":8}},
+  {"model":"core.product","pk":27,"fields":{"code":"823814","name":"Válv. PROGR CERTAS BAC T c/ AS 2P","category":2,"product_type":4,"stock_min":6,"stock_current":4}},
+  {"model":"core.product","pk":28,"fields":{"code":"823815","name":"Válv. PROGR CERTAS PLUS c/ AS","category":2,"product_type":4,"stock_min":6,"stock_current":9}},
+
+  {"model":"core.product","pk":29,"fields":{"code":"821307","name":"Conector ACCU-FLO Luer c/ Cono","category":2,"product_type":5,"stock_min":10,"stock_current":13}},
+  {"model":"core.product","pk":30,"fields":{"code":"821310","name":"Conector ACCU-FLO p/ Sitio Conn","category":2,"product_type":5,"stock_min":10,"stock_current":9}},
+
+  {"model":"core.product","pk":31,"fields":{"code":"823810","name":"Válvula HAKIM PRECISION baja","category":2,"product_type":6,"stock_min":5,"stock_current":5}},
+  {"model":"core.product","pk":32,"fields":{"code":"823811P","name":"Válvula HAKIM PRECISION media","category":2,"product_type":6,"stock_min":5,"stock_current":7}},
+  {"model":"core.product","pk":33,"fields":{"code":"823812P","name":"Válvula HAKIM PRECISION alta","category":2,"product_type":6,"stock_min":5,"stock_current":4}},
+
+  {"model":"core.product","pk":34,"fields":{"code":"823611","name":"Válvula HAKIM PROGRAMABLE c/ cámara","category":2,"product_type":7,"stock_min":3,"stock_current":3}},
+  {"model":"core.product","pk":35,"fields":{"code":"823613","name":"Válvula HAKIM PROGRAMABLE INLINE","category":2,"product_type":7,"stock_min":3,"stock_current":2}},
+
+  {"model":"core.product","pk":36,"fields":{"code":"821616","name":"Pasadores tunelizador maleable Adulto 55","category":2,"product_type":8,"stock_min":6,"stock_current":8}},
+
+  {"model":"core.product","pk":37,"fields":{"code":"823750","name":"Programador HAKIM","category":2,"product_type":9,"stock_min":2,"stock_current":2}},
+
+  {"model":"core.product","pk":38,"fields":{"code":"823420","name":"Reservorio estándar base plast.","category":2,"product_type":10,"stock_min":6,"stock_current":10}},
+  {"model":"core.product","pk":39,"fields":{"code":"823421","name":"Reservorio large base plast.","category":2,"product_type":10,"stock_min":6,"stock_current":5}},
+
+  
+  {"model":"core.product","pk":50,"fields":{"code":"826481","name":"CERELINK Catéter PIC craneano","category":3,"product_type":11,"stock_min":10,"stock_current":16}},
+  {"model":"core.product","pk":51,"fields":{"code":"826482","name":"CERELINK percutáneo (kit)","category":3,"product_type":11,"stock_min":8,"stock_current":9}},
+
+  {"model":"core.product","pk":52,"fields":{"code":"824631","name":"EVD Sistema de Drenaje Externo","category":3,"product_type":12,"stock_min":12,"stock_current":10}},
+  {"model":"core.product","pk":53,"fields":{"code":"824632","name":"BOLSA drenaje EDS3 1000ml","category":3,"product_type":12,"stock_min":20,"stock_current":15}},
+
+  {"model":"core.product","pk":54,"fields":{"code":"824731","name":"ICP EXPRESS transductor desechable","category":3,"product_type":13,"stock_min":6,"stock_current":8}},
+
+  
+  {"model":"core.product","pk":60,"fields":{"code":"813510","name":"Bipolar cable silicoat 3.5mm","category":4,"product_type":14,"stock_min":8,"stock_current":11}},
+  {"model":"core.product","pk":61,"fields":{"code":"813511","name":"Bipolar cable teflon 3.5mm","category":4,"product_type":14,"stock_min":8,"stock_current":7}},
+  {"model":"core.product","pk":62,"fields":{"code":"813519","name":"CABLE BIPOLAR PERFORATED 3m","category":4,"product_type":14,"stock_min":5,"stock_current":5}}
+]

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Movimientos de stock{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- Título -->
+  <h2 class="fw-bold mb-4 text-white" style="display:flex; align-items:center;">
+    <i class="bi bi-arrow-left-right me-2" style="font-size:1.8rem; color:#4da3ff;"></i>
+    Movimientos de stock
+  </h2>
+
+  <!-- FILTROS -->
+  <form method="get" class="row g-3 mb-4 filtros-movimientos">
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Desde</label>
+      <input type="date" name="desde" value="{{ f_desde }}" class="form-control form-control-sm">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Hasta</label>
+      <input type="date" name="hasta" value="{{ f_hasta }}" class="form-control form-control-sm">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Producto</label>
+      <select name="producto" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for p in productos %}
+          <option value="{{ p.id }}" {% if sel_producto == p.id|stringformat:'s' %}selected{% endif %}>
+            {{ p.code }} - {{ p.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Usuario</label>
+      <select name="usuario" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}" {% if sel_usuario == u.id|stringformat:'s' %}selected{% endif %}>
+            {{ u.username }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Tipo de movimiento</label>
+      <select name="tipo" class="form-select form-select-sm">
+        <option value="">Entradas y salidas</option>
+        <option value="entrada" {% if sel_tipo == "entrada" %}selected{% endif %}>Entradas</option>
+        <option value="salida" {% if sel_tipo == "salida" %}selected{% endif %}>Salidas</option>
+      </select>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end mt-2">
+      <button class="btn btn-sm btn-primary me-2" type="submit">
+        <i class="bi bi-funnel me-1"></i> Aplicar filtros
+      </button>
+      <a href="{% url 'informe_movimientos_stock' %}" class="btn btn-sm btn-outline-light">
+        Limpiar
+      </a>
+    </div>
+  </form>
+
+  <!-- TABLA -->
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Producto</th>
+            <th>Código</th>
+            <th>Cantidad</th>
+            <th>Origen</th>
+            <th>Usuario</th>
+            <th>Observación</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in movimientos %}
+            <tr>
+              <td>{{ m.fecha|date:"d/m/Y H:i" }}</td>
+              <td>
+                {% if m.tipo == "entrada" %}
+                  <span class="badge bg-success">Entrada</span>
+                {% elif m.tipo == "salida" %}
+                  <span class="badge bg-danger">Salida</span>
+                {% else %}
+                  {{ m.tipo }}
+                {% endif %}
+              </td>
+              <td>{{ m.producto.name }}</td>
+              <td class="text-muted">{{ m.producto.code }}</td>
+
+              {% if m.tipo == "entrada" %}
+                <td class="text-success fw-semibold">+{{ m.cantidad }}</td>
+              {% elif m.tipo == "salida" %}
+                <td class="text-danger fw-semibold">-{{ m.cantidad }}</td>
+              {% else %}
+                <td>{{ m.cantidad }}</td>
+              {% endif %}
+
+              <td>{{ m.get_origen_display }}</td>
+              <td>{% if m.usuario %}{{ m.usuario.username }}{% else %}-{% endif %}</td>
+              <td>{{ m.observacion }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" class="text-center text-muted py-3">
+                No se encontraron movimientos con los filtros seleccionados.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

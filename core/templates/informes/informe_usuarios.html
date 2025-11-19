@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Informe de usuarios{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- Título -->
+  <h2 class="fw-bold mb-4 text-white" style="display:flex; align-items:center;">
+    <i class="bi bi-people-fill me-2" style="font-size:1.8rem; color:#4da3ff;"></i>
+    Informe de usuarios
+  </h2>
+
+  <p class="text-light mb-3">
+    Resumen de actividad por usuario: operaciones realizadas y rol asignado.
+  </p>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Nombre completo</th>
+            <th>Rol</th>
+            <th>Activo</th>
+            <th>Último acceso</th>
+            <th class="text-end">Ventas</th>
+            <th class="text-end">Compras</th>
+            <th class="text-end">Mov. entrada</th>
+            <th class="text-end">Mov. salida</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in filas %}
+            <tr>
+              <td>{{ f.usuario.username }}</td>
+              <td>
+                {% if f.usuario.first_name or f.usuario.last_name %}
+                  {{ f.usuario.first_name }} {{ f.usuario.last_name }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>{{ f.rol|default:"-" }}</td>
+              <td>
+                {% if f.usuario.is_active %}
+                  <span class="badge bg-success">Activo</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactivo</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if f.usuario.last_login %}
+                  {{ f.usuario.last_login|date:"d/m/Y H:i" }}
+                {% else %}
+                  Nunca
+                {% endif %}
+              </td>
+              <td class="text-end">{{ f.total_ventas }}</td>
+              <td class="text-end">{{ f.total_compras }}</td>
+              <td class="text-end">{{ f.mov_entradas }}</td>
+              <td class="text-end">{{ f.mov_salidas }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="text-center text-muted py-3">
+                No se encontraron usuarios.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

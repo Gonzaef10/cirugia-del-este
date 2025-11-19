@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Venta confirmada{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="alert alert-success">
+    <h4 class="alert-heading">Venta registrada correctamente</h4>
+    <p>
+      La venta N.º <strong>{{ venta.id }}</strong> se guardó con éxito.
+    </p>
+    <hr>
+    <p class="mb-0">
+      ¿Desea descargar el comprobante en PDF?
+    </p>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="{% url 'venta_pdf' venta.id %}" class="btn btn-outline-primary">
+      Descargar comprobante en PDF
+    </a>
+    <a href="{% url 'ventas' %}" class="btn btn-secondary">
+      Registrar otra venta
+    </a>
+    <a href="{% url 'home' %}" class="btn btn-dark">
+      Volver al menú principal
+    </a>
+  </div>
+
+</div>
+{% endblock %}

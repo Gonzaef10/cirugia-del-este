@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ventas{% endblock %}
+
+{% block content %}
+
+<h2 class="text-light fw-bold mb-4 d-flex align-items-center">
+    <i class="bi bi-cart-check me-2" style="font-size: 1.8rem; color:#38bdf8;"></i>
+    Ventas
+</h2>
+
+<div class="container">
+
+  <!-- CARD PRINCIPAL DE VENTAS -->
+  <div class="card ventas-card shadow-lg border-0 mb-4">
+  
+
+    <div class="card-body ventas-card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- DESCRIPCIÓN -->
+        <div class="mb-4">
+          <label for="descripcion" class="form-label fw-semibold text-light mb-1">
+            Descripción
+          </label>
+          <textarea id="descripcion"
+                    name="descripcion"
+                    class="form-control descripcion-venta"
+                    rows="2"
+                    placeholder="Ej: Venta al Hospital Central. Pedido urgente."></textarea>
+          <div class="texto-ayuda">
+            Campo opcional para aclarar destino, prioridad u observaciones de la venta.
+          </div>
+
+        </div>
+
+        <!-- TABLA DETALLE -->
+        <div class="ventas-tabla-wrapper">
+          <div class="table-responsive" id="historial_ventas">
+            <table class="table table-bordered align-middle mb-0 tabla-ventas">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th style="width: 140px;" class="text-center">Stock actual</th>
+                  <th style="width: 130px;">Cantidad</th>
+                  <th style="width: 130px;">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-productos">
+
+                <!-- Fila de inputs SIEMPRE PRIMERA -->
+                <tr id="fila-inputs">
+                  <td>
+                    <input type="text"
+                           id="producto-input"
+                           class="form-control"
+                           placeholder="Escriba código o nombre...">
+                  </td>
+
+                  <!-- COLUMNA STOCK -->
+                  <td class="align-middle text-center">
+                    <span id="stock-actual-span">—</span>
+                  </td>
+
+                  <!-- COLUMNA CANTIDAD -->
+                  <td>
+                    <input type="number"
+                           id="cantidad-input"
+                           class="form-control"
+                           min="1">
+                  </td>
+
+                  <!-- COLUMNA ACCIÓN -->
+                  <td class="text-center">
+                    <button type="button"
+                            class="btn btn-success btn-sm px-3"
+                            id="agregar-btn">
+                      Agregar
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Filas vacías para “dar volumen” visual -->
+                <tr class="fila-vacia"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                <tr class="fila-vacia"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                <tr class="fila-vacia"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                <tr class="fila-vacia"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- HIDDEN -->
+        <input type="hidden" name="producto_nombres" id="producto-nombres">
+        <input type="hidden" name="cantidades" id="producto-cantidades">
+
+        <!-- BOTONES FINALES -->
+        <div class="d-flex justify-content-between align-items-center mt-4 ventas-footer">
+          <a href="{% url 'home' %}" class="btn btn-ventas btn-volver-muted">
+            <i class="bi bi-arrow-left-circle"></i> Volver al panel principal
+          </a>
+
+          <button type="submit" class="btn btn-ventas btn-confirmar">
+            Confirmar venta
+          </button>
+        </div>
+
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRERÍAS -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+/* -------- CARD PRINCIPAL -------- */
+.ventas-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+/* Encabezado */
+.ventas-card-header {
+  background: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+/* Cuerpo */
+.ventas-card-body {
+  padding: 1.7rem;
+}
+
+/* Descripción */
+.descripcion-venta {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+  color: #111827;
+}
+.descripcion-venta::placeholder {
+  color: #6b7280;
+}
+.descripcion-venta:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 0.15rem rgba(96, 165, 250, 0.35);
+}
+
+/* CONTENEDOR TABLA */
+.ventas-tabla-wrapper {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+}
+
+/* TABLA */
+.tabla-ventas thead th {
+  background-color: #f3f4f6;
+  font-weight: 600;
+  border-color: #e5e7eb;
+}
+.tabla-ventas tbody td {
+  border-color: #e5e7eb;
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Filas vacías */
+.tabla-ventas tbody tr.fila-vacia td {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Inputs de producto/cantidad */
+#producto-input,
+#cantidad-input {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+  color: #111827;
+}
+#producto-input::placeholder {
+  color: #9ca3af;
+}
+#producto-input:focus,
+#cantidad-input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 0.15rem rgba(96, 165, 250, 0.35);
+}
+
+/* BOTÓN VOLVER (izquierda) */
+.btn-volver-muted {
+  background-color: #e5e7eb;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  border-radius: 8px;
+  padding-inline: 1rem;
+  font-weight: 500;
+}
+.btn-volver-muted:hover {
+  background-color: #d1d5db;
+}
+
+/* BOTÓN CONFIRMAR (derecha) */
+.ventas-footer button[type="submit"] {
+  border-radius: 8px;
+  font-weight: bold;
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+}
+.ventas-footer button[type='submit']:hover {
+  background-color: #2563eb;
+}
+
+
+</style>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<script>
+$(function() {
+  const $producto         = $("#producto-input");
+  const $cantidad         = $("#cantidad-input");
+  const $tablaBody        = $("#tabla-productos");
+  const $hiddenNombres    = $("#producto-nombres");
+  const $hiddenCantidades = $("#producto-cantidades");
+  const $stockTexto       = $("#stock-actual-span");
+
+  const lineas = [];
+  let stockActualSeleccionado = null;
+
+  // Autocomplete de product
+  $producto.autocomplete({
+    source: "{% url 'autocompletar_productos' %}",
+    minLength: 1,
+    delay: 100,
+    select: function (event, ui) {
+      const texto = ui.item.value;
+      $producto.val(texto);
+
+      $.getJSON("{% url 'obtener_stock_producto' %}", { q: texto }, function (data) {
+        if (data.ok) {
+          stockActualSeleccionado = data.stock;
+          $stockTexto.text(data.stock);
+          $cantidad.attr("max", data.stock);
+        } else {
+          stockActualSeleccionado = null;
+          $stockTexto.text("—");
+          $cantidad.removeAttr("max");
+        }
+      });
+
+      setTimeout(() => $cantidad.focus(), 0);
+      return false;
+    }
+  });
+
+  // Si cambia el texto, reseteo stock
+  $producto.on("input", function () {
+    stockActualSeleccionado = null;
+    $stockTexto.text("—");
+    $cantidad.removeAttr("max");
+  });
+
+  function syncHidden() {
+    const nombres    = lineas.map(l => l.texto);
+    const cantidades = lineas.map(l => l.cantidad);
+    $hiddenNombres.val(nombres.join(","));
+    $hiddenCantidades.val(cantidades.join(","));
+  }
+
+  function renderLineas() {
+    $tablaBody.find("tr.fila-linea").remove();
+    const $filaInputs = $("#fila-inputs");
+
+    for (let idx = lineas.length - 1; idx >= 0; idx--) {
+      const l = lineas[idx];
+
+      const $tr = $(`
+        <tr class="fila-linea">
+          <td class="align-middle"></td>                      <!-- Producto -->
+          <td class="align-middle text-center"></td>          <!-- Stock (por ahora vacío) -->
+          <td class="align-middle" style="width:130px;"></td> <!-- Cantidad -->
+          <td class="text-center" style="width:130px;"></td>  <!-- Acción -->
+        </tr>
+      `);
+
+      $tr.find("td").eq(0).text(l.texto);
+
+      const $inputCantidad = $(`
+        <input type="number"
+               class="form-control form-control-sm input-cantidad-linea"
+               min="1"
+               value="${l.cantidad}"
+               data-index="${idx}">
+      `);
+      $tr.find("td").eq(2).append($inputCantidad);
+
+      const $btnEliminar = $(`
+        <button type="button"
+                class="btn btn-outline-danger btn-sm"
+                data-accion="eliminar"
+                data-index="${idx}">
+          Eliminar
+        </button>
+      `);
+      $tr.find("td").eq(3).append($btnEliminar);
+
+      $filaInputs.before($tr);
+    }
+
+    syncHidden();
+  }
+
+  function agregarLinea() {
+    const texto = ($producto.val() || "").trim();
+    const cant  = parseInt($cantidad.val(), 10);
+
+    if (!texto || !Number.isFinite(cant) || cant <= 0) return;
+
+    if (stockActualSeleccionado !== null && cant > stockActualSeleccionado) {
+      alert(`No puede vender ${cant} unidades. Stock actual: ${stockActualSeleccionado}.`);
+      return;
+    }
+
+    const existente = lineas.find(l => l.texto === texto);
+    if (existente) {
+      existente.cantidad += cant;
+    } else {
+      lineas.push({ texto: texto, cantidad: cant });
+    }
+
+    renderLineas();
+
+    $producto.val("").focus();
+    $cantidad.val("");
+    stockActualSeleccionado = null;
+    $stockTexto.text("—");
+    $cantidad.removeAttr("max");
+  }
+
+  $("#agregar-btn").on("click", function() {
+    agregarLinea();
+  });
+
+  $producto.on("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $cantidad.focus();
+    }
+  });
+
+  $cantidad.on("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      agregarLinea();
+    }
+  });
+
+  $tablaBody.on("click", "button[data-accion='eliminar']", function() {
+    const idx = parseInt($(this).data("index"), 10);
+    if (!isNaN(idx)) {
+      lineas.splice(idx, 1);
+      renderLineas();
+    }
+  });
+
+  $tablaBody.on("input", ".input-cantidad-linea", function() {
+    const idx = parseInt($(this).data("index"), 10);
+    let val = parseInt($(this).val(), 10);
+
+    if (isNaN(val) || val <= 0) {
+      val = 1;
+      $(this).val("1");
+    }
+
+    if (!isNaN(idx) && lineas[idx]) {
+      lineas[idx].cantidad = val;
+      syncHidden();
+    }
+  });
+});
+
+// Alerta si hay cambios sin guardar
+document.addEventListener("DOMContentLoaded", function() {
+  let hayCambios = false;
+
+  const descripcion = document.getElementById("descripcion");
+  const producto = document.getElementById("producto-input");
+  const cantidad = document.getElementById("cantidad-input");
+  const tabla = document.getElementById("tabla-productos");
+
+  [descripcion, producto, cantidad].forEach(input => {
+    if (input) {
+      input.addEventListener("input", () => hayCambios = true);
+    }
+  });
+
+  document.getElementById("agregar-btn")?.addEventListener("click", () => {
+    hayCambios = true;
+  });
+
+  tabla.addEventListener("click", function(e) {
+    if (e.target.matches("[data-accion='eliminar']")) {
+      hayCambios = true;
+    }
+  });
+
+  document.querySelector("form").addEventListener("submit", function() {
+    hayCambios = false;
+  });
+
+  window.addEventListener("beforeunload", function(e) {
+    if (hayCambios) {
+      e.preventDefault();
+      e.returnValue = "";
+      return "";
+    }
+  });
+});
+</script>
+
+{% endblock %}

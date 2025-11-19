@@ -1,0 +1,680 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Actualizaciones{% endblock %}
+
+{% block content %}
+
+<div class="container-xxl d-flex flex-column align-items-center mt-4">
+
+  <!-- TÍTULO PRINCIPAL -->
+  <h2 class="text-center fw-bold mb-5" style="color:#fff;">
+    <i class="bi bi-arrow-repeat me-2" style="font-size:2rem; color:#4da3ff;"></i>
+    Actualización de productos</h2>
+
+  <!-- 🔵 CARD DE ACCIONES -->
+  <div class="card shadow-sm px-3 py-2 mb-4 acciones-card w-100 card-enabled" id="cardAcciones" style="max-width: 1100px;">
+    <h6 class="mb-3 text-muted">Acciones</h6>
+    <div class="action-btns">
+
+      <button type="button" class="btn btn-outline-success action-btn" data-action="agregar">
+        <i class="bi bi-plus-square me-2"></i>Agregar
+      </button>
+
+      <button type="button" class="btn btn-outline-warning action-btn" data-action="editar">
+        <i class="bi bi-pencil-square me-2"></i>Editar
+      </button>
+
+      <button type="button" class="btn btn-outline-danger action-btn" data-action="archivar">
+        <i class="bi bi-archive me-2"></i>Archivar
+      </button>
+    </div>
+  </div>
+  <!-- 🔵 FIN CARD ACCIONES -->
+
+  <!-- 🔽 CARD DEL FORMULARIO -->
+  <div class="card shadow-sm card-disabled w-100" id="cardProducto" style="max-width: 1100px;">
+    <div class="card-body">
+
+      <div class="d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Actualización de productos</h5>
+      </div>
+
+      <hr class="my-3">
+      <span id="actionBadge" class="badge bg-secondary">Seleccioná una acción</span>
+
+      <form id="formProducto" method="post" autocomplete="off">
+        {% csrf_token %}
+        <input type="hidden" name="accion" id="accion" value="">
+
+        <div class="row g-3">
+
+          <!-- Código -->
+          <div class="col-sm-6">
+            <label class="form-label">Código</label>
+            <div class="autocomplete-wrapper">
+              <input type="text"
+                     class="form-control form-field"
+                     name="codigo"
+                     id="codigo"
+                     disabled
+                     required>
+              <div id="codigoSuggestions" class="autocomplete-list d-none"></div>
+            </div>
+          </div>
+
+          <!-- Nombre -->
+          <div class="col-sm-6">
+            <label class="form-label">Nombre</label>
+            <div class="autocomplete-wrapper">
+              <input type="text"
+                     class="form-control form-field"
+                     name="nombre"
+                     id="nombre"
+                     disabled
+                     required>
+              <div id="nombreSuggestions" class="autocomplete-list d-none"></div>
+            </div>
+          </div>
+
+          <!-- Categoría -->
+          <div class="col-md-6">
+            <label class="form-label">Categoría</label>
+            <select class="form-select form-field" name="categoria" id="categoria" disabled required>
+              <option value="" selected disabled>Seleccioná…</option>
+              {% for c in categorias %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Tipo de producto -->
+          <div class="col-md-6">
+            <label class="form-label">Tipo de producto</label>
+            <select class="form-select form-field" name="tipo" id="tipo" disabled required>
+              <option value="" selected disabled>Seleccioná…</option>
+              {% for t in tipos %}
+                <option value="{{ t.id }}" data-cat="{{ t.cat_id }}">{{ t.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Stock mínimo -->
+          <div class="col-sm-6">
+            <label class="form-label">Stock mínimo</label>
+            <input type="number" min="0" class="form-control form-field" name="stock_min" id="stock_min" disabled required>
+          </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+          <button type="button" class="btn btn-cancelar" id="btnCancelar" disabled>Cancelar</button>
+          <button type="button" class="btn btn-limpiar" id="btnLimpiar" disabled>Limpiar</button>
+          <button type="submit" class="btn btn-guardar" id="btnGuardar" disabled>Guardar</button>
+        </div>
+
+        <datalist id="dl-productos-codigo">
+          {% for p in productos %}
+            <option value="{{ p.code }}">{{ p.code }} - {{ p.name }}</option>
+          {% endfor %}
+        </datalist>
+
+        <datalist id="dl-productos-nombre">
+          {% for p in productos %}
+            <option value="{{ p.name }}">{{ p.code }} - {{ p.name }}</option>
+          {% endfor %}
+        </datalist>
+
+      </form>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="mt-3 w-80" id="mensajes-alertas">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} py-2 mb-2 text-center">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="w-100 d-flex justify-content-center mt-3">
+    <a href="{% url 'home' %}" class="btn btn-secondary btn-volver-panel">
+      <i class="bi bi-arrow-left-circle"></i> Volver al panel principal
+    </a>
+  </div>
+
+</div> <!-- /container-xxl -->
+
+<script>
+  // --- Datos de productos para autocompletar (se rellena desde Django) ---
+  const PRODUCTOS = JSON.parse('{{ productos_json|escapejs }}');
+
+  // --- Referencias base ---
+  const form            = document.getElementById('formProducto');
+  const accionInput     = document.getElementById('accion');
+  const actionBadge     = document.getElementById('actionBadge');
+  const btnGuardar      = document.getElementById('btnGuardar');
+  const btnLimpiar      = document.getElementById('btnLimpiar');
+  const btnCancelar     = document.getElementById('btnCancelar');
+  const codigo          = document.getElementById('codigo');
+  const nombre          = document.getElementById('nombre');
+  const stockMinInput   = document.getElementById('stock_min');
+  const cardProducto    = document.getElementById('cardProducto');
+  const cardAcciones    = document.getElementById('cardAcciones');
+  const actionButtons   = [...document.querySelectorAll('.action-btn')];
+  const categoriaSelect = document.getElementById('categoria');
+  const tipoSelect      = document.getElementById('tipo');
+  const codigoSuggestions = document.getElementById('codigoSuggestions');
+  const nombreSuggestions = document.getElementById('nombreSuggestions');
+  const PRODUCTOS_DATA  = PRODUCTOS;  // alias si lo necesitás
+
+  const fields = Array.from(
+    document.querySelectorAll('#cardProducto input:not([type="hidden"]), #cardProducto select, #cardProducto textarea')
+  );
+
+  // --- Detección de cambios sin guardar ---
+  const allFormFields = Array.from(
+    document.querySelectorAll('#cardProducto input:not([type="hidden"]), #cardProducto select, #cardProducto textarea')
+  );
+
+  let initialState = '';
+  let isDirty = false;
+  let isSubmitting = false;
+
+  function snapshotState() {
+    return allFormFields.map(f => {
+      if (f.type === 'checkbox' || f.type === 'radio') return f.checked ? '1' : '0';
+      return (f.value || '').trim();
+    }).join('␟');
+  }
+
+  function markClean() {
+    initialState = snapshotState();
+    isDirty = false;
+  }
+
+  function attachDirtyListeners() {
+    allFormFields.forEach(f => {
+      f.addEventListener('input', () => {
+        isDirty = snapshotState() !== initialState;
+      });
+      f.addEventListener('change', () => {
+        isDirty = snapshotState() !== initialState;
+      });
+    });
+  }
+
+  function confirmDiscard() {
+    return confirm('Hay cambios sin guardar. ¿Seguro que querés continuar y descartar los cambios?');
+  }
+
+  // --- Estados de tarjetas y campos ---
+  let actionLocked = false;
+
+  function setBadge(tipo) {
+    if (!actionBadge) return;
+    if (tipo === 'agregar') {
+      actionBadge.className = 'badge bg-success';
+      actionBadge.textContent = 'Acción: Agregar';
+    } else if (tipo === 'editar') {
+      actionBadge.className = 'badge bg-warning text-dark';
+      actionBadge.textContent = 'Acción: Editar';
+    } else if (tipo === 'archivar') {
+      actionBadge.className = 'badge bg-danger';
+      actionBadge.textContent = 'Acción: Archivar';
+    } else {
+      actionBadge.className = 'badge bg-secondary';
+      actionBadge.textContent = 'Seleccioná una acción';
+    }
+  }
+
+  function setHabilitado(campo, habilitar) {
+    campo.disabled = !habilitar;
+    campo.classList.toggle('disabled-field', !habilitar);
+  }
+
+  function limpiarCampos() {
+    fields.forEach(f => {
+      if (f.type === 'hidden') return;
+      f.value = '';
+    });
+  }
+
+  function bloquearAcciones() {
+    actionLocked = true;
+    actionButtons.forEach(b => b.disabled = true);
+  }
+
+  function desbloquearAcciones() {
+    actionLocked = false;
+    actionButtons.forEach(b => b.disabled = false);
+  }
+
+  function setFieldsEnabled(enabled) {
+    fields.forEach(f => {
+      f.disabled = !enabled;
+      f.classList.toggle('disabled-field', !enabled);
+    });
+  }
+
+  function prepararModoAgregar() {
+    limpiarCampos();
+    setFieldsEnabled(true);
+
+    codigo.disabled = false;
+    codigo.readOnly  = true;
+    codigo.classList.add('disabled-field');
+
+    if (categoriaSelect) categoriaSelect.value = '';
+    if (tipoSelect) {
+      tipoSelect.innerHTML = '<option value="" selected disabled>Seleccioná…</option>';
+      tipoSelect.disabled = true;
+    }
+    if (stockMinInput) stockMinInput.value = '';
+
+    codigo.value = '';
+    actualizarCodigoPreview();
+  }
+
+  function prepararModoEditar() {
+    limpiarCampos();
+    setFieldsEnabled(false);
+
+    codigo.disabled = false;
+    codigo.readOnly  = false;
+    codigo.classList.remove('disabled-field');
+
+    nombre.disabled = false;
+    nombre.readOnly  = false;
+    nombre.classList.remove('disabled-field');
+
+    if (categoriaSelect) categoriaSelect.value = '';
+    if (tipoSelect) {
+      tipoSelect.innerHTML = '<option value="" selected disabled>Seleccioná…</option>';
+      tipoSelect.disabled = true;
+    }
+    if (stockMinInput) stockMinInput.value = '';
+  }
+
+  function prepararModoArchivar() {
+    limpiarCampos();
+
+    if (categoriaSelect) categoriaSelect.value = '';
+    if (tipoSelect) {
+      tipoSelect.innerHTML = '<option value="" selected disabled>Seleccioná…</option>';
+      tipoSelect.disabled = true;
+    }
+    if (stockMinInput) stockMinInput.value = '';
+
+    setFieldsEnabled(false);
+
+    codigo.disabled = false;
+    codigo.readOnly  = false;
+    codigo.classList.remove('disabled-field');
+
+    nombre.disabled = false;
+    nombre.readOnly  = false;
+    nombre.classList.remove('disabled-field');
+  }
+
+  function enableFormCard() {
+    cardProducto.classList.remove('card-disabled');
+    cardProducto.classList.add('card-enabled');
+  }
+
+  function disableFormCard() {
+    cardProducto.classList.add('card-disabled');
+    cardProducto.classList.remove('card-enabled');
+  }
+
+  function resetFormulario() {
+    disableFormCard();
+    setFieldsEnabled(false);
+    setBadge(null);
+
+    fields.forEach(f => setHabilitado(f, false));
+    btnGuardar.disabled = true;
+    btnLimpiar.disabled = true;
+    btnCancelar.disabled = true;
+    actionButtons.forEach(b => b.classList.remove('active'));
+    accionInput.value = '';
+
+    codigo.disabled = true;
+    codigo.readOnly  = false;
+    codigo.classList.remove('disabled-field');
+
+    if (tipoSelect) {
+      tipoSelect.disabled = true;
+      tipoSelect.value = "";
+      tipoSelect.classList.add('disabled-field');
+    }
+
+    markClean();
+  }
+
+  // ========= AUTOCÓDIGO y FILTRO DE TIPOS =========
+  let allTipoOptions = [];
+  if (tipoSelect) {
+    allTipoOptions = Array.from(tipoSelect.options);
+  }
+
+  function filtrarTiposPorCategoria() {
+    if (!categoriaSelect || !tipoSelect) return;
+
+    const catId = categoriaSelect.value;
+
+    const placeholder = allTipoOptions.find(opt => opt.value === '');
+    tipoSelect.innerHTML = '';
+    if (placeholder) {
+      tipoSelect.appendChild(placeholder);
+      placeholder.selected = true;
+    }
+
+    if (!catId) {
+      tipoSelect.disabled = true;
+      actualizarCodigoPreview();
+      return;
+    }
+
+    allTipoOptions.forEach(opt => {
+      if (!opt.value) return;
+      const optCat = opt.dataset.cat;
+      if (!optCat || optCat === catId) {
+        tipoSelect.appendChild(opt);
+      }
+    });
+
+    tipoSelect.disabled = false;
+    actualizarCodigoPreview();
+  }
+
+  function actualizarCodigoPreview() {
+    if (accionInput.value !== 'agregar') {
+      return;
+    }
+
+    const catId  = categoriaSelect ? categoriaSelect.value : '';
+    const tipoId = tipoSelect ? tipoSelect.value : '';
+
+    if (!catId || !tipoId) {
+      codigo.value = '';
+      return;
+    }
+
+    const url = "{% url 'proximo_codigo' %}?categoria="
+                + encodeURIComponent(catId)
+                + "&tipo="
+                + encodeURIComponent(tipoId);
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(resp => resp.json())
+      .then(data => {
+        if (data.ok && data.codigo) {
+          codigo.value = data.codigo;
+        } else {
+          codigo.value = '';
+        }
+      })
+      .catch(err => {
+        console.error('Error al obtener código:', err);
+        codigo.value = '';
+      });
+  }
+
+  if (categoriaSelect) {
+    categoriaSelect.addEventListener('change', () => {
+      filtrarTiposPorCategoria();
+      actualizarCodigoPreview();
+    });
+  }
+
+  if (tipoSelect) {
+    tipoSelect.addEventListener('change', actualizarCodigoPreview);
+  }
+
+  // ========= LÓGICA DE ACCIONES =========
+  function aplicarAccion(accion) {
+    if (actionLocked) return;
+
+    accionInput.value = accion;
+    setBadge(accion);
+
+    enableFormCard();
+    setFieldsEnabled(false);
+
+    cardAcciones.classList.add('card-disabled');
+    cardAcciones.classList.remove('card-enabled');
+
+    btnGuardar.disabled = false;
+    btnLimpiar.disabled = false;
+    btnCancelar.disabled = false;
+
+    actionButtons.forEach(b =>
+      b.classList.toggle('active', b.dataset.action === accion)
+    );
+
+    if (accion === 'agregar') {
+      prepararModoAgregar();
+    } else if (accion === 'editar') {
+      prepararModoEditar();
+    } else if (accion === 'archivar') {
+      prepararModoArchivar();
+    }
+
+    bloquearAcciones();
+    markClean();
+    codigo.focus();
+  }
+
+  actionButtons.forEach(btn => {
+    btn.addEventListener('click', () => aplicarAccion(btn.dataset.action));
+  });
+
+  // Limpiar
+  btnLimpiar.addEventListener('click', () => {
+    if (isDirty && !confirmDiscard()) return;
+
+    const accion = accionInput.value;
+
+    if (accion === 'agregar') {
+      prepararModoAgregar();
+    } else if (accion === 'editar') {
+      prepararModoEditar();
+    } else if (accion === 'archivar') {
+      prepararModoArchivar();
+    } else {
+      limpiarCampos();
+      resetFormulario();
+    }
+
+    markClean();
+  });
+
+  // Cancelar
+  btnCancelar.addEventListener('click', () => {
+    if (isDirty && !confirmDiscard()) return;
+    limpiarCampos();
+    resetFormulario();
+    cardAcciones.classList.remove('card-disabled');
+    cardAcciones.classList.add('card-enabled');
+    desbloquearAcciones();
+  });
+
+  // Envío
+  form.addEventListener('submit', (e) => {
+    if (!accionInput.value) {
+      e.preventDefault();
+      alert("Primero seleccioná una acción (Agregar / Editar / Archivar).");
+      return;
+    }
+
+    let msg = "¿Confirmás guardar?";
+
+    if (accionInput.value === 'agregar') {
+      msg = "¿Confirmás agregar este producto?";
+    } else if (accionInput.value === 'editar') {
+      msg = "¿Confirmás guardar los cambios de este producto?";
+    } else if (accionInput.value === 'archivar') {
+      msg = "Vas a ARCHIVAR este producto.\n" +
+            "No se eliminará de la base de datos, pero dejará de verse en el inventario habitual.\n\n" +
+            "¿Confirmás?";
+    }
+
+    if (!confirm(msg)) {
+      e.preventDefault();
+      return;
+    }
+
+    isSubmitting = true;
+  });
+
+  // beforeunload
+  window.addEventListener('beforeunload', function (e) {
+    if (!isDirty || isSubmitting) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
+  // ===============================
+  // AUTOCOMPLETADO PARA EDITAR
+  // ===============================
+  function normalizarTexto(str) {
+    return (str || '').toString().toLowerCase();
+  }
+
+  function buscarPorCodigo(term) {
+    term = normalizarTexto(term);
+    if (!term) return [];
+    return PRODUCTOS.filter(p => normalizarTexto(p.code).includes(term)).slice(0, 8);
+  }
+
+  function buscarPorNombre(term) {
+    term = normalizarTexto(term);
+    if (!term) return [];
+    return PRODUCTOS.filter(p => normalizarTexto(p.name).includes(term)).slice(0, 8);
+  }
+
+  function renderSuggestions(listElem, resultados, modo) {
+    listElem.innerHTML = '';
+    if (!resultados.length) {
+      listElem.classList.add('d-none');
+      return;
+    }
+
+    resultados.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'autocomplete-item';
+
+      const primary = document.createElement('span');
+      const secondary = document.createElement('span');
+
+      if (modo === 'codigo') {
+        primary.textContent = p.code;
+        secondary.textContent = p.name;
+      } else {
+        primary.textContent = p.name;
+        secondary.textContent = p.code;
+      }
+
+      item.appendChild(primary);
+      item.appendChild(secondary);
+
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        cargarProductoEnFormulario(p);
+        listElem.classList.add('d-none');
+      });
+
+      listElem.appendChild(item);
+    });
+
+    listElem.classList.remove('d-none');
+  }
+
+  function cargarProductoEnFormulario(p) {
+    if (!p) return;
+
+    codigo.value = p.code;
+    nombre.value = p.name;
+
+    if (categoriaSelect) {
+      categoriaSelect.value = String(p.category_id);
+      filtrarTiposPorCategoria();
+    }
+    if (tipoSelect) {
+      tipoSelect.value = String(p.product_type_id);
+      tipoSelect.disabled = false;
+    }
+
+    if (stockMinInput) {
+      stockMinInput.value = p.stock_min;
+    }
+
+    if (accionInput.value === 'editar') {
+      setFieldsEnabled(true);
+
+      codigo.disabled = false;
+      codigo.readOnly  = true;
+      codigo.classList.add('disabled-field');
+
+      nombre.disabled = false;
+      nombre.readOnly  = false;
+      nombre.classList.remove('disabled-field');
+
+    } else if (accionInput.value === 'archivar') {
+      setFieldsEnabled(false);
+
+      codigo.disabled = false;
+      codigo.readOnly  = true;
+      codigo.classList.add('disabled-field');
+
+      nombre.disabled = false;
+      nombre.readOnly  = true;
+      nombre.classList.add('disabled-field');
+
+      if (categoriaSelect) categoriaSelect.classList.add('disabled-field');
+      if (tipoSelect) tipoSelect.classList.add('disabled-field');
+      if (stockMinInput) stockMinInput.classList.add('disabled-field');
+    }
+
+    markClean();
+  }
+
+  if (codigo) {
+    codigo.addEventListener('input', () => {
+      if (accionInput.value !== 'editar' && accionInput.value !== 'archivar') return;
+      const term = codigo.value;
+      const resultados = buscarPorCodigo(term);
+      renderSuggestions(codigoSuggestions, resultados, 'codigo');
+    });
+
+    codigo.addEventListener('blur', () => {
+      setTimeout(() => codigoSuggestions.classList.add('d-none'), 150);
+    });
+  }
+
+  if (nombre) {
+    nombre.addEventListener('input', () => {
+      if (accionInput.value !== 'editar' && accionInput.value !== 'archivar') return;
+      const term = nombre.value;
+      const resultados = buscarPorNombre(term);
+      renderSuggestions(nombreSuggestions, resultados, 'nombre');
+    });
+
+    nombre.addEventListener('blur', () => {
+      setTimeout(() => nombreSuggestions.classList.add('d-none'), 150);
+    });
+  }
+
+  // Estado inicial
+  document.addEventListener("DOMContentLoaded", () => {
+    attachDirtyListeners();
+    resetFormulario();
+    desbloquearAcciones();
+    if (tipoSelect) tipoSelect.disabled = true;
+  });
+</script>
+
+{% endblock %}

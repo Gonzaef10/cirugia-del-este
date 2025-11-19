@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% load form_extras %}
+{% load static %}
+
+{% block title %}Inventario{% endblock %}
+{% block body_class %}page-bg{% endblock %}
+
+{% block content %}
+
+<h4 class="fw-semibold mb-4" 
+    style="color: #ffffff; display: flex; align-items: center;">
+    
+    <i class="bi bi-box-seam me-2" 
+       style="font-size: 1.6rem; color: #ffffff;"></i>
+       
+    Inventario</h4>
+
+<div class="row">
+
+  <!-- FILTROS -->
+  <aside class="col-md-3 col-lg-2 mb-3 filter-sidebar">
+    <form method="get" id="filtrosForm" class="small">
+      {% if ver_archivados %}
+        <input type="hidden" name="archivados" value="1">
+      {% endif %}
+
+      <!-- CATEGORÍA -->
+      <div class="filter-panel mb-3">
+        <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filtroCategoria">
+          <span>CATEGORÍA</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+
+        <div id="filtroCategoria"
+             class="collapse {% if sel_cat_id %}show{% endif %} filter-group-body">
+
+          <div class="list-group list-group-flush">
+            <label class="list-group-item">
+              <input type="radio" name="cat" value="" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if not sel_cat_id %}checked{% endif %}>
+              Todas
+            </label>
+
+            {% for c in categorias %}
+              <label class="list-group-item">
+                <input type="radio" name="cat" value="{{ c.id }}" class="form-check-input me-2"
+                       onchange="this.form.submit()"
+                       {% if sel_cat_id == c.id|stringformat:'s' %}checked{% endif %}>
+                {{ c.name }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- TIPO -->
+      {% if tipos_filtrados %}
+        <div class="filter-panel mb-3">
+          <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#filtroTipo">
+            <span>TIPO DE PRODUCTO</span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+
+          <div id="filtroTipo"
+               class="collapse {% if sel_tipo_id %}show{% endif %} filter-group-body">
+
+            <div class="list-group list-group-flush">
+              <label class="list-group-item">
+                <input type="radio" name="tipo" value="" class="form-check-input me-2"
+                       onchange="this.form.submit()"
+                       {% if not sel_tipo_id %}checked{% endif %}>
+                Todos
+              </label>
+
+              {% for t in tipos_filtrados %}
+                <label class="list-group-item">
+                  <input type="radio" name="tipo" value="{{ t.id }}" class="form-check-input me-2"
+                         onchange="this.form.submit()"
+                         {% if sel_tipo_id == t.id|stringformat:'s' %}checked{% endif %}>
+                  {{ t.name }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- ESTADO -->
+      <div class="filter-panel mb-3">
+        <button class="btn btn-link filter-header-btn p-0 w-100 d-flex justify-content-between align-items-center"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filtroEstado">
+          <span>ESTADO</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+
+        <div id="filtroEstado"
+             class="collapse {% if sel_estado %}show{% endif %} filter-group-body">
+
+          <div class="list-group list-group-flush">
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if not sel_estado %}checked{% endif %}>
+              Todos
+            </label>
+
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="disponible" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if sel_estado == 'disponible' %}checked{% endif %}>
+              Disponibles
+            </label>
+
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="bajo" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if sel_estado == 'bajo' %}checked{% endif %}>
+              Bajo stock
+            </label>
+
+            <label class="list-group-item">
+              <input type="radio" name="estado" value="critico" class="form-check-input me-2"
+                     onchange="this.form.submit()"
+                     {% if sel_estado == 'critico' %}checked{% endif %}>
+              Crítico
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </aside>
+
+  <!-- TABLA -->
+  <section class="col-md-9 col-lg-10">
+
+    {% if request.user.is_superuser %}
+      <div class="row mb-2">
+        <!-- Columna vacía para que el otro botón siga alineado a la derecha -->
+        <div class="col-md-6"></div>
+
+        <div class="col-md-6 text-end">
+          <form method="get" class="d-inline">
+            <input type="hidden" name="cat" value="{{ sel_cat_id }}">
+            <input type="hidden" name="estado" value="{{ sel_estado }}">
+            <input type="hidden" name="tipo" value="{{ sel_tipo_id }}">
+
+            {% if ver_archivados %}
+              <button class="btn-archivados btn-sm" name="archivados" value="0">
+                Ver solo productos activos
+              </button>
+            {% else %}
+              <button class="btn-archivados btn-sm" name="archivados" value="1">
+                Ver productos archivados
+              </button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+
+    <!-- GRUPOS Y TABLA -->
+    {% if groups %}
+      {% for g in groups %}
+        <h5 class="fw-semibold mt-2 mb-2 inventario-grupo-titulo">
+          {{ g.category.name }}
+        </h5>
+
+
+        <div class="card shadow-sm mb-3">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 w-100 tabla-inventario">
+              <thead class="table-light">
+                <tr>
+                  <th>Tipo</th>
+                  <th>Código</th>
+                  <th>Nombre</th>
+                  <th>Mínimo</th>
+                  <th>Actual</th>
+                  <th>Estado</th>
+                  {% if ver_archivados %}
+                    <th class="text-center">Acciones</th>
+                  {% endif %}
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for row in g.rows %}
+                  <tr>
+                    <td>
+                        {% ifchanged row.obj.product_type.name %}
+                          {{ row.obj.product_type.name }}
+                        {% endifchanged %}
+                      </td>
+                    <td class="text-muted">{{ row.obj.code }}</td>
+                    <td>{{ row.obj.name }}</td>
+                    <td>{{ row.obj.stock_min }}</td>
+                    <td>{{ row.obj.stock_current }}</td>
+                    <td><span class="{{ row.status_class }}">{{ row.status }}</span></td>
+
+                    {% if ver_archivados %}
+                    <td class="text-center">
+                      <form method="post"
+                            action="{% url 'producto_restaurar' row.obj.id %}"
+                            class="d-inline"
+                            onsubmit="return confirmarRestaurar('{{ row.obj.code }}','{{ row.obj.name|escapejs }}');">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-success">
+                          <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
+                        </button>
+                      </form>
+                    </td>
+                    {% endif %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+
+              <tfoot>
+                <tr>
+                  <td colspan="7" class="text-end">
+                    <span class="total-stock-box">
+                      Total stock actual: {{ g.total_stock }}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
+
+            </table>
+          </div>
+        </div>
+
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info">No hay resultados.</div>
+    {% endif %}
+
+    <!-- VOLVER -->
+    <div class="mt-4 text-center">
+      <a href="{% url 'home' %}" class="btn btn-secondary btn-volver-panel">
+        <i class="bi bi-arrow-left-circle"></i> Volver al panel principal
+      </a>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+function confirmarRestaurar(codigo, nombre) {
+  return confirm(
+    `¿Restaurar producto?\n\nCódigo: ${codigo}\nNombre: ${nombre}`
+  );
+}
+</script>
+
+{% endblock %}

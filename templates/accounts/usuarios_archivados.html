@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios archivados{% endblock %}
+
+{% block content %}
+
+<h2 class="text-light fw-bold mb-4">
+    <i class="bi bi-archive me-2"></i> Usuarios archivados
+</h2>
+
+<div class="card mb-3">
+  <div class="card-body">
+
+    <!-- BUSCADOR -->
+    <form method="get" class="mb-3">
+      <div class="input-group">
+        <input type="text"
+               name="q"
+               class="form-control"
+               placeholder="Buscar usuario, nombre o correo..."
+               value="{{ busqueda }}">
+            <button class="btn btn-buscar btn-sm" type="submit">
+                <i class="bi bi-search me-1"></i> Buscar
+            </button>
+      </div>
+    </form>
+
+    <!-- TABLA -->
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Usuario</th>
+            <th>Nombre completo</th>
+            <th>Correo electrónico</th>
+            <th>Rol</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for u in usuarios %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.get_full_name|default:"—" }}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{{ u.profile.rol|default:"-" }}</td>
+            <td class="text-center">
+              <form method="post"
+                    action="{% url 'usuario_restaurar' u.id %}"
+                    class="d-inline-block"
+                    onsubmit="return confirm('¿Restaurar al usuario {{ u.username }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-restaurar btn-sm">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-3">
+              No hay usuarios archivados.
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BOTONES ABAJO -->
+    <div class="d-flex justify-content-between mt-3">
+      <a href="{% url 'lista_usuarios' %}" class="btn btn-volver-gestion btn-sm">
+        <i class="bi bi-people me-1"></i> Volver a la gestión de usuarios
+      </a>
+      <a href="{% url 'home' %}" class="btn btn-volver-home btn-sm">
+        <i class="bi bi-house-door me-1"></i> Volver al panel principal
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* Botón RESTAURAR: verde suave */
+  .btn-restaurar {
+    background-color: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    color: #1b5e20;
+    font-weight: 500;
+    padding-inline: 14px;
+  }
+  .btn-restaurar:hover {
+    background-color: #c8e6c9;
+    border-color: #81c784;
+    color: #0b3d0b;
+  }
+
+  /* Volver a gestión de usuarios: gris clarito */
+  .btn-volver-gestion {
+    background-color: #f5f5f5;
+    border: 1px solid #cfd8dc;
+    color: #37474f;
+  }
+  .btn-volver-gestion:hover {
+    background-color: #eceff1;
+    border-color: #b0bec5;
+    color: #263238;
+  }
+
+  /* Volver al menú principal: botón principal azul */
+  .btn-volver-home {
+    background-color: #2979ff;
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .btn-volver-home:hover {
+    background-color: #1c54b2;
+    color: #ffffff;
+  }
+</style>
+
+<style>
+  .btn-buscar {
+    background-color: #2d6cdf;
+    color: white;
+    border: none;
+    transition: 0.2s;
+  }
+  .btn-buscar:hover {
+    background-color: #1e54b7;
+    color: #fff;
+  }
+</style>
+
+
+{% endblock %}

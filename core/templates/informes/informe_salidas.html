@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Salidas de stock{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- TITULO + ICONO -->
+  <h2 class="fw-bold mb-4 text-white" style="display:flex; align-items:center;">
+    <i class="bi bi-box-arrow-up me-2" style="font-size:1.8rem; color:#4da3ff;"></i>
+    Salidas de stock
+  </h2>
+
+  <!-- FILTROS -->
+   {% now "Y-m-d" as hoy %}
+  <form method="get" class="row g-3 mb-3">
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Desde</label>
+      <input type="date"
+       name="desde"
+       value="{{ f_desde }}"
+       max="{{ hoy }}"
+       class="form-control form-control-sm">
+
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Hasta</label>
+      <input type="date"
+       name="hasta"
+       value="{{ f_hasta }}"
+       max="{{ hoy }}"
+       class="form-control form-control-sm">
+
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Producto</label>
+      <select name="producto" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for p in productos %}
+          <option value="{{ p.id }}" {% if sel_producto == p.id|stringformat:'s' %}selected{% endif %}>
+            {{ p.code }} - {{ p.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label text-light">Usuario</label>
+      <select name="usuario" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}" {% if sel_usuario == u.id|stringformat:'s' %}selected{% endif %}>
+            {{ u.username }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end mt-2">
+      <button class="btn btn-sm btn-primary me-2" type="submit">
+        <i class="bi bi-funnel me-1"></i> Aplicar filtros
+      </button>
+      <a href="{% url 'informe_salidas_stock' %}" class="btn btn-sm btn-outline-light">
+        Limpiar
+      </a>
+    </div>
+
+  </form>
+
+  <!-- HISTORIAL DE SALIDAS (AGRUPADO) -->
+  <div class="card shadow-sm mt-3">
+    <div class="card-header py-2">
+      <strong>Historial de salidas</strong>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Descripción</th>
+              <th>Fecha</th>
+              <th>Usuario</th>
+              <th class="text-center">Total ítems</th>
+              <th class="text-center">Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for salida in salidas_grouped %}
+              <!-- fila resumen -->
+              <tr>
+                <td>{{ salida.descripcion|default:"(Sin descripción)" }}</td>
+                <td>{{ salida.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{{ salida.usuario }}</td>
+                <td class="text-center">{{ salida.total_items }}</td>
+                <td class="text-center">
+                  <button type="button"
+                          class="btn btn-outline-primary btn-sm btn-toggle-productos"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#detalleSalida{{ forloop.counter }}"
+                          aria-expanded="false"
+                          aria-controls="detalleSalida{{ forloop.counter }}">
+                    Ver productos
+                  </button>
+                </td>
+              </tr>
+
+              <!-- fila colapsable con el detalle -->
+              <tr class="collapse bg-dark" id="detalleSalida{{ forloop.counter }}">
+                <td colspan="5" class="bg-transparent p-0">
+                  <div class="my-2 mx-3 p-3 bg-light border rounded shadow-sm">
+                    <strong>Productos de esta salida:</strong>
+                    <table class="table table-sm mb-0 mt-2">
+                      <thead>
+                        <tr>
+                          <th>Producto</th>
+                          <th>Código</th>
+                          <th style="width:120px;">Cantidad</th>
+                          <th style="width:120px;">Origen</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for m in salida.movimientos %}
+                          <tr>
+                            <td>{{ m.producto.name }}</td>
+                            <td class="text-muted">{{ m.producto.code }}</td>
+                            <td>{{ m.cantidad }}</td>
+                            <td>{{ m.get_origen_display }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">
+                  No se encontraron salidas con los filtros seleccionados.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES VOLVER -->
+  <div class="mt-4 text-center d-flex justify-content-center gap-2">
+  <a href="{% url 'informes_home' %}" class="btn btn-secondary btn-same">
+    Volver a Informes
+  </a>
+
+  <a href="{% url 'home' %}" class="btn btn-secondary btn-same">
+    Volver al menú principal
+  </a>
+</div>
+
+
+
+</div>
+
+<style>
+  .card {
+    background-color: #101827;
+    border-color: #1f2e45;
+  }
+  .card-header {
+    background-color: #1e293b;
+    color: #f8fafc;
+  }
+  .table-striped tbody tr:nth-of-type(odd) {
+    background-color: #0b1220;
+    color: #e5e7eb;
+  }
+  .table-striped tbody tr:nth-of-type(even) {
+    background-color: #020617;
+    color: #e5e7eb;
+  }
+  .table td, .table th {
+    border-color: #1f2933;
+  }
+</style>
+
+<style>
+  .btn-volver {
+    background-color: transparent;
+    border: 2px solid #6c757d;
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: 0.2s;
+  }
+
+  .btn-volver:hover {
+    background-color: #6c757d;
+    color: #ffffff;
+  }
+
+  /* MISMO ANCHO PARA LOS DOS */
+  .btn-volver-same {
+    min-width: 200px;   /* podés ajustar el ancho */
+    text-align: center;
+  }
+</style>
+
+<style>
+  .btn-same {
+    min-width: 200px;   /* Ajustá si querés más o menos ancho */
+  }
+</style>
+
+
+<script>
+  // mismo efecto de "Ver productos / Ocultar" que tenías en ventas
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".btn-toggle-productos[data-bs-toggle='collapse']")
+      .forEach(function (btn) {
+        const targetSelector = btn.getAttribute("data-bs-target");
+        const target = document.querySelector(targetSelector);
+        if (!target) return;
+
+        target.addEventListener("shown.bs.collapse", function () {
+          btn.textContent = "Ocultar";
+          btn.classList.remove("btn-outline-primary");
+          btn.classList.add("btn-primary");
+        });
+
+        target.addEventListener("hidden.bs.collapse", function () {
+          btn.textContent = "Ver productos";
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-outline-primary");
+        });
+      });
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Informes{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="fw-bold mb-4 text-white">
+        <i class="bi bi-bar-chart-line-fill me-2"></i> Informes del Sistema
+    </h2>
+
+    <div class="row g-4">
+
+        <!-- SALIDAS DE STOCK -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_salidas_stock' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-box-arrow-up"></i>
+                    <h5>Salidas de stock</h5>
+                    <p>Detalle de todas las salidas registradas.</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- ENTRADAS DE STOCK -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_entradas_stock' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-box-arrow-in-down"></i>
+                    <h5>Entradas de stock</h5>
+                    <p>Altas o ingresos de productos.</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- CONSUMO POR PRODUCTO -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_consumo_producto' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <h5>Consumo por producto</h5>
+                    <p>Resumen de uso por categoría o producto.</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- INVENTARIO ACTUAL -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_inventario_actual' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-clipboard-data"></i>
+                    <h5>Inventario actual</h5>
+                    <p>Listado completo o filtrado del stock.</p>
+                </div>
+            </a>
+        </div>
+
+
+        <!-- ACTIVIDAD DE USUARIOS (SOLO GERENTE) -->
+        {% if rol == "gerente" %}
+        <div class="col-md-4">
+            <a href="{% url 'informe_usuarios_seguridad' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-people-fill"></i>
+                    <h5>Actividad de usuarios</h5>
+                    <p>Registro de acciones y movimientos del personal.</p>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- ROTACIÓN DE PRODUCTOS -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_productos_stock' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <h5>Rotación de productos</h5>
+                    <p>Ranking de productos según entradas y salidas en un período.</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- MOVIMIENTOS DE STOCK -->
+        <div class="col-md-4">
+            <a href="{% url 'informe_movimientos_stock' %}" class="inform-card text-decoration-none">
+                <div class="inform-box">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <h5>Movimientos de stock</h5>
+                    <p>Entradas y salidas de productos, con detalle de origen.</p>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- 🔵 BOTÓN VOLVER AL MENÚ PRINCIPAL -->
+    <div class="mt-5 text-center mb-5">
+        <a href="{% url 'home' %}" class="btn btn-volver-outside">
+            ← Volver al panel principal
+        </a>
+    </div>
+
+</div>
+
+<style>
+.inform-box {
+    background: #0f1e33;
+    border: 1px solid #1f2e45;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    color: #e8e8e8;
+    transition: all .2s ease;
+}
+.inform-box i {
+    font-size: 40px;
+    margin-bottom: 10px;
+    color: #4da3ff;
+}
+.inform-box:hover {
+    transform: translateY(-4px);
+    background: #183455;
+    border-color: #4da3ff;
+}
+.inform-card p {
+    font-size: 0.9rem;
+    margin-top: 5px;
+    opacity: 0.75;
+}
+</style>
+
+{% endblock %}
